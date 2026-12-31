@@ -1,0 +1,234 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>狂人日记 · 交互原型</title>
+<style>
+header,footer,.row,.tools{display:flex;align-items:center}.grow{flex:1}header{cursor:move;touch-action:none;user-select:none;border-bottom:1px solid #efedf5}
+i{display:inline-block;width:21px;height:21px;background:linear-gradient(135deg,#a38aff,#6343cd);clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);border-radius:5px;margin-right:9px}i:before{content:"";display:block;margin:6px 5px;width:11px;height:2px;background:white;box-shadow:0 5px white}
+.tools button{flex:none}#close:hover{background:#c93d51;color:white}
+*{box-sizing:border-box}body{margin:0;font:14px "Microsoft YaHei UI",sans-serif;color:#29273e;background:radial-gradient(ellipse at 90% 8%,#fff2dd,transparent 52%),linear-gradient(145deg,#c0cfed,#e2dff8 54%,#b9b6e6);height:100dvh;overflow:hidden;display:grid;place-items:center}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;outline-color:#7961ce}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:7px;padding:7px 9px;white-space:nowrap}button:hover{background:#ebe8f7;color:#6046bf}svg{width:17px;height:17px;flex:none}#win{position:absolute;width:min(856px,96vw);height:min(590px,88vh);background:white;border-radius:15px;box-shadow:0 24px 65px #36306833,0 3px 10px #37345b14;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+header{height:72px;gap:3px;padding:0 13px;background:#fbfbfe}header button{width:34px;height:34px;padding:0}header i{margin:0 12px 0 5px}#days{display:flex;gap:6px;margin-right:6px}
+#days button{width:44px;height:44px;flex-direction:column;gap:1px;font-size:11px;border:1px solid #e7e6ef;background:white;border-radius:9px}
+#days strong{font:600 17px/19px "Segoe UI",sans-serif}#days button:hover{background:#f1edff}#days .active,#days .active:hover,.primary,.primary:hover{color:white;background:#7051d3;border-color:#7051d3}
+main{display:flex;flex:1;min-height:0;position:relative;container-type:inline-size}
+aside,#guide{flex:none;min-width:0}
+aside{background:#f9f9fd;width:54px;display:flex;flex-direction:column;align-items:start;gap:6px;padding:13px 8px;border-right:1px solid #eeedf5}
+aside.wide{width:176px}aside button{width:100%;height:36px;color:#6c6883}aside.wide button{justify-content:start;gap:11px}aside:not(.wide) span{display:none}
+#list{overflow:auto;width:100%;scrollbar-width:none}#list button{margin-bottom:6px}#list span{overflow:hidden;text-overflow:ellipsis}
+#list b{width:17px;height:21px;background:var(--color);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);border-radius:4px 4px 0 0;flex:none}
+.sel,.on{background:#ece8fe;color:#6142bb}#tip{position:fixed;pointer-events:none;z-index:5;padding:6px 10px;border-radius:6px;color:white;background:#35324c;font-size:13px;max-width:200px;overflow-wrap:anywhere}
+#guide{width:196px;padding:15px 16px;background:#faf9fe;border-left:1px solid #eeedf5;overflow:auto}#guide .row{justify-content:space-between;margin-bottom:12px}#guide small{display:block;color:#78738e;margin:11px 0 4px}#guide code{font-size:13px;color:#544185;background:none;padding:0}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:12px 0;text-align:center}#grid span{font-size:12px;color:#878297;padding-bottom:6px}#grid button{padding:8px 0}#grid .now{outline:1px solid #8169d8}#grid .other{color:#aaa6b9}
+
+article{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 29px}.tools{min-height:56px;gap:5px;border-bottom:1px solid #f0eff5;margin-bottom:17px}.tools input{font-size:15px;font-weight:500;color:#67637b;min-width:0;flex:1;padding:0}.tools button{font-size:12px;color:#716c86;padding:6px 9px}#del{color:#c84857}textarea,#view{resize:none;flex:1;overflow:auto;font-size:15px;line-height:1.9;padding:0 3px 0 0;outline:none;overflow-wrap:anywhere}#view{white-space:pre-wrap}h2,h3{margin:0 0 9px;font-size:19px}h3{font-size:16px;margin-top:15px}.task{display:flex;gap:10px;align-items:center;margin:5px 0;cursor:pointer}.task input{accent-color:#795adc;width:16px;height:16px;margin:0}.done{color:#9693a7;text-decoration:line-through}blockquote{margin:14px 0;padding:8px 13px;background:#f6f3ff;border-left:3px solid #9276e5;color:#5d537f;border-radius:0 6px 6px 0}code{background:#f1eef9;padding:2px 5px;border-radius:4px}footer{border-top:1px solid #efedf5;height:39px;color:#837e95;font-size:12px;gap:7px}footer svg{color:#619e87}
+dialog{border:none;border-radius:14px;padding:23px;width:min(340px,92vw);color:inherit;box-shadow:0 20px 60px #28244233}dialog::backdrop{background:#27234138}dialog .row{justify-content:space-between;margin:14px 0;gap:8px}dialog input{accent-color:#7051d3}dialog p{color:#736d87;overflow-wrap:anywhere}#tray{position:absolute;bottom:6px;right:10px;background:#ffffffad;font-size:12px}#handle{position:absolute;top:45%;background:#7051d3;width:10px;height:80px;padding:0;color:white}#hint{position:absolute;bottom:9px;font-size:12px;color:#575273} [hidden]{display:none!important}
+@container (max-width:760px){
+  article{padding:0 14px}
+  aside.wide{width:clamp(126px,29cqw,176px)}
+  #guide{width:clamp(144px,32cqw,196px);padding:12px 9px}
+  #guide .row{font-size:12px}
+  #guide button{padding:4px}
+}
+@media(max-width:520px){header{padding:0 4px;height:57px;gap:0}header i,#min,#dock,#hint{display:none}#days{gap:2px;margin:0}#days button{width:10vw;height:38px}header button{width:8vw}.tools{flex-wrap:wrap;align-content:center}.tools input{flex-basis:100%;font-size:14px}aside{width:44px;padding:10px 4px}}
+#days .now:not(.active){border-color:#896bda;color:#6042bf}
+#view{min-height:0;overflow:hidden;padding:0}
+.cm-editor{height:100%}.cm-editor.cm-focused{outline:none}.cm-editor .cm-scroller{font-family:inherit;line-height:1.95}
+.cm-editor .cm-line{padding:0 3px}.cm-editor .cm-content{padding:0 0 45px}
+.cm-line.heading,.bold{font-weight:650}.heading.h1{font-size:22px}.heading.h2{font-size:19px}.heading.h3{font-size:17px;padding-top:9px}
+.cm-line.quote{background:#f5f2ff;border-left:3px solid #9276e5;padding:6px 12px;color:#625287}
+.syntax{color:#a096bb}.inline{font-family:Consolas,monospace;background:#f1eef9;color:#6146a2}
+.finished{color:#9995a6;text-decoration:line-through}.cm-line input{accent-color:#795adc;width:16px;height:16px;vertical-align:middle;margin:0 9px 2px 0;cursor:pointer}
+.native #win{width:100%;height:100%;border-radius:0;box-shadow:none}.native #hint,.native #tray{display:none}
+#status{cursor:pointer}.error{color:#b33}
+.resize{position:absolute;z-index:4;touch-action:none}
+@media(max-width:670px){header{padding:0 5px;gap:1px}header i{display:none}#days{gap:3px;margin:0}#days button{width:min(36px,8vw)}header button{width:29px}}
+#dateTitle{flex:1;font-size:16px;font-weight:500;line-height:24px;color:#514d68;white-space:pre}
+#name{flex:1 1 0;height:38px;line-height:22px;padding:7px 10px;border:1px solid transparent;border-radius:7px;font-size:16px;color:#39354f}
+#name:hover{background:#f8f7fc}
+#name:focus{outline:none;border-color:#ad9de9;background:#fcfbff;box-shadow:0 0 0 2px #7653d612}
+</style>
+<div id="win">
+<header><i title="狂人日记"></i><div id="days"></div><button id="month" title="日历" data-i="cal"></button><span class="grow"></span><button id="settings" title="设置" data-i="gear"></button><button id="dock" title="贴边收起" data-i="dock"></button><button id="min" title="最小化" data-i="min"></button><button id="close" title="隐藏到托盘" data-i="close"></button></header>
+
+
+<main><aside id="rail"><button id="fold" title="展开普通便签" aria-expanded="false" data-i="panel"><span>普通便签</span></button><button id="add" title="新建普通便签" data-i="add"><span>新建便签</span></button><div id="list"></div></aside><div id="tip" hidden></div>
+<article><div class="tools"><time id="dateTitle"></time><input id="name" hidden aria-label="便签标题" placeholder="未命名便签"><button id="del" title="删除普通便签" data-i="del"></button><button id="help" title="Markdown 语法速查" aria-expanded="false" data-i="book"></button></div>
+<div id="view"></div>
+<footer><span data-i="check"></span><span id="status">暂存在本页</span><span class="grow"></span><span id="count"></span> · Markdown</footer></article><section id="guide" hidden><div class="row"><b>Markdown 速查</b><button id="shut" title="收起速查" data-i="next"></button></div>
+<small>标题</small><code># 一级标题<br>## 二级标题</code>
+<small>粗体</small><code>**重点内容**</code>
+<small>无序列表</small><code>- 列表项</code>
+<small>有序列表</small><code>1. 第一项</code>
+<small>任务清单</small><code>- [ ] 待办<br>- [x] 已完成</code>
+<small>引用</small><code>&gt; 引用文字</code>
+<small>行内代码</small><code>`代码`</code></section></main></div>
+<button id="handle" hidden>⋮</button><div id="hint">交互原型 · 拖动标题栏至顶部或右侧试试</div><button id="tray"><i></i>托盘</button><dialog id="modal"></dialog>
+<script src="editor.bundle.js"></script>
+<script>
+const native=window.chrome?.webview,host=native?.hostObjects.sync.notesHost
+if(native)document.body.classList.add('native')
+const $=id=>document.getElementById(id), W=$('win'), M=$('modal'),  title=$('name')
+const paths={dock:'M3 4h18v16H3z M15 4v16 M6 12h6m-3-3 3 3-3 3',min:'M5 12h14',close:'M5 5l14 14M5 19 19 5',prev:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',add:'M5 12h14M12 5v14',gear:'M9 3h6l1 3 3 1 2 4-2 2 1 3-4 4-3-1-3 2-5-3v-3l-3-3 2-5 4-1z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',note:'M5 3h10l4 4v14H5z M9 11h6M9 15h5',edit:'M4 16 16 4l4 4L8 20H4zM13 7l4 4',eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',del:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',cal:'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4'}
+paths.panel='M3 4h18v16H3z M10 4v16';paths.book='M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14'
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i)+e.innerHTML)
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),day=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),monday=d=>day(d,-((d.getDay()+6)%7)),week='日一二三四五六',esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let date=new Date(),start=day(date,-3),notes=[{name:'项目备忘',text:'## 项目备忘\n- 周三之前整理需求反馈\n- 确认下次评审时间'},{name:'常用命令',text:'## 本地开发\n启动项目：`npm run dev`'},{name:'阅读清单',text:'- [ ] 设计心理学\n- [x] 代码整洁之道'}],daily={},current,normal=false
+daily[key(day(date,-1))]={text:'## 工作记录\n完成了第一轮需求讨论。'}
+daily[key(date)]={text:'## 今日计划\n- [x] 整理昨天的会议纪要\n- [ ] 和设计组确认便签面板的交互\n- [ ] 下班前更新本周进度\n### 会议记录\n**14:30**　产品评审，重点讨论日期切换和贴边展开。\n> 记得带上两个不同尺寸的屏幕做演示。'}
+const colors=['#a18ae9','#55b9a1','#efa55d','#ee8799','#74a9ed','#c577b7'],tip=$('tip')
+let colorIndex=0
+function draw(){
+tip.hidden=true
+
+
+$('days').replaceChildren()
+for(let j=0;j<7;j++){let d=day(start,j),k=key(d),b=document.createElement('button')
+b.className=!normal&&k==key(date)?'active':''
+if(k==key(new Date()))b.classList.add('now');b.innerHTML='周'+week[d.getDay()]+'<strong>'+pad(d.getDate())+'</strong>';b.title=k;b.onclick=()=>openDay(d,false);$('days').append(b)}
+$('list').replaceChildren()
+notes.forEach(n=>{
+n.color??=colors[colorIndex++%colors.length]
+let b=document.createElement('button'),label=n.name||'未命名便签'
+b.className=n===current?'sel':'';b.setAttribute('aria-label',label)
+b.innerHTML='<b></b><span>'+esc(label)+'</span>'
+b.firstChild.style.setProperty('--color',colors.includes(n.color)?n.color:colors[0])
+b.onmouseenter=b.onfocus=()=>{if($('rail').classList.contains('wide')){b.title=label;return}b.removeAttribute('title');let rect=b.getBoundingClientRect();tip.textContent=label;tip.hidden=false;tip.style.left=rect.right+9+'px';tip.style.top=Math.min(rect.top,innerHeight-tip.offsetHeight)+'px'}
+b.onmouseleave=b.onblur=()=>tip.hidden=true
+b.onclick=()=>select(n,true);$('list').append(b)})
+$('count').textContent=current.text.length+' 字'}
+function select(n,isNormal){
+ normal=isNormal;current=n;editor.load(n.text)
+ title.hidden=!normal;title.value=normal?n.name:''
+ const dateTitle=$('dateTitle')
+ dateTitle.hidden=normal
+ dateTitle.dateTime=key(date)
+ dateTitle.textContent=key(date).replace('-','年').replace('-','月')+'日  周'+week[date.getDay()]
+ $('del').hidden=!normal;draw();persist();editor.view.focus()
+}
+function openDay(d,center=true){date=d;if(center)start=day(d,-3);select(daily[key(d)]??={text:''},false)}
+const editor=makeEditor($('view'),text=>{current.text=text;$('count').textContent=text.length+' 字';persist()})
+function persist(){
+  if(!native)return
+  const status=$('status')
+  try{
+    if(!host.Save(JSON.stringify({notes,daily})))throw Error()
+    status.textContent='已保存';status.className=''
+  }catch{status.textContent='保存失败，点击重试';status.className='error'}
+}
+$('status').onclick=persist
+title.oninput=()=>{if(normal){current.name=title.value;draw();persist()}}
+const main=document.querySelector('main')
+function setRail(wide){
+ tip.hidden=true
+ $('rail').classList.toggle('wide',wide)
+ $('fold').title=wide?'收起普通便签':'展开普通便签'
+ $('fold').setAttribute('aria-expanded',wide)
+ if(wide&&main.clientWidth<=760)setGuide(false)
+}
+function setGuide(open){
+ $('guide').hidden=!open
+ $('help').classList.toggle('on',open)
+ $('help').setAttribute('aria-expanded',open)
+ if(open&&main.clientWidth<=760)setRail(false)
+}
+$('fold').onclick=()=>setRail(!$('rail').classList.contains('wide'))
+$('help').onclick=$('shut').onclick=()=>setGuide($('guide').hidden)
+new ResizeObserver(()=>{
+ if(main.clientWidth<=760&&$('rail').classList.contains('wide')&&!$('guide').hidden)setGuide(false)
+ editor.view.requestMeasure()
+}).observe(main)
+$('add').onclick=()=>{notes.unshift({name:'',text:''});select(notes[0],true);title.focus()}
+function popup(h){M.innerHTML=h+'<div class="row"><button id="cancel">取消</button><button class="primary" id="ok">确定</button></div>';M.showModal();$('cancel').onclick=()=>M.close()}
+$('month').onclick=()=>{
+let cursor=new Date(date.getFullYear(),date.getMonth(),1)
+M.innerHTML='<div class="row"><button id="prev" title="上月">'+icon('prev')+'</button><b id="label"></b><button id="next" title="下月">'+icon('next')+'</button></div><div id="grid"></div><div class="row"><button id="today">今天</button><button id="cancel">关闭</button></div>'
+function paint(){
+$('label').textContent=cursor.getFullYear()+'年'+(cursor.getMonth()+1)+'月'
+$('grid').innerHTML=Array.from('一二三四五六日',x=>'<span>'+x+'</span>').join('')
+for(let i=0;i<42;i++){let d=day(monday(cursor),i),b=document.createElement('button')
+b.textContent=d.getDate();b.title=key(d);b.className=(!normal&&key(d)==key(date)?'primary':d.getMonth()!=cursor.getMonth()?'other':'')+(key(d)==key(new Date())?' now':'')
+b.onclick=()=>{M.close();openDay(d)};$('grid').append(b)}}
+$('prev').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);paint()};$('next').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);paint()}
+$('cancel').onclick=()=>M.close();$('today').onclick=()=>{M.close();openDay(new Date())};paint();M.showModal()}
+$('del').onclick=()=>{if(!normal)return;popup('<h2>删除普通便签？</h2><p>「'+esc(current.name||'未命名便签')+'」删除后无法恢复。</p>');$('ok').textContent='删除';$('ok').onclick=()=>{notes=notes.filter(n=>n!==current);M.close();openDay(new Date())}}
+let boot=false,side='',timer,drag
+$('settings').onclick=()=>{popup('<h2>设置</h2><label class="row">开机自动启动<input id="boot" type="checkbox" '+(boot?'checked':'')+'></label><p>关闭窗口后常驻系统托盘。</p><p>拖动标题栏至顶部或右侧可自动隐藏。</p>');$('ok').onclick=()=>{const val=$('boot').checked;if(native&&!host.Startup(val)){$('ok').textContent='设置失败，重试';return}boot=val;M.close()}}
+let bar=document.querySelector('header')
+if(native){
+ const saved=JSON.parse(host.Load())
+ notes=saved.notes;daily=saved.daily;boot=host.Started()
+ for(const note of notes)note.color??=colors[colorIndex++%colors.length]
+ colorIndex=notes.length
+ for(const id of ['close','min','dock'])$(id).onclick=()=>native.postMessage(id)
+ bar.onpointerdown=e=>{if(e.button===0&&!e.target.closest('button'))native.postMessage('drag')}
+ M.addEventListener('close',()=>native.postMessage('free'))
+ new MutationObserver(()=>{if(M.open)native.postMessage('busy')}).observe(M,{attributes:true,attributeFilter:['open']})
+ window.addEventListener('keydown',()=>native.postMessage('typing'))
+ native.addEventListener('message',e=>{if(e.data==='settings'&&!M.open)$('settings').click()})
+}else{
+let peek=false,resize=null
+function show(hover=false){clearTimeout(timer);peek=hover===true;W.hidden=false;W.style.transform='';$('handle').hidden=true}
+function hideEdge(){
+ if(!side||M.open||drag||resize||W.hidden)return
+ let top=side==='top',handle=$('handle')
+ W.style.transform=top?'translateY(-101%)':'translateX(101%)'
+ handle.style.width=(top?W.offsetWidth:8)+'px'
+ handle.style.height=(top?8:W.offsetHeight)+'px'
+ handle.style.left=top?W.offsetLeft+'px':'calc(100% - 8px)'
+ handle.style.top=top?'0':W.offsetTop+'px'
+ handle.textContent=top?'⋯':'⋮'
+ handle.hidden=false
+}
+function snap(s){side=s;if(s==='top')W.style.top='0';else W.style.left=innerWidth-W.offsetWidth+'px';$('dock').classList.add('on')}
+$('dock').onclick=()=>{snap(side||'right');hideEdge()}
+function deferHide(){clearTimeout(timer);timer=setTimeout(hideEdge,300)}
+window.addEventListener('blur',deferHide)
+window.addEventListener('focus',()=>clearTimeout(timer))
+document.addEventListener('pointerdown',e=>{
+ if(W.contains(e.target)){peek=false;clearTimeout(timer)}
+ else if(!M.open&&e.target!==$('handle'))deferHide()
+},true)
+W.onmouseleave=()=>{if(peek)deferHide()}
+W.onmouseenter=()=>clearTimeout(timer);$('handle').onmouseenter=()=>show(true);$('handle').onclick=()=>show()
+for(const direction of ['n','s','w','e','nw','ne','sw','se']){
+ const grip=document.createElement('div')
+ grip.className='resize'
+ const has=d=>direction.includes(d)
+ grip.style.inset=['n','e','s','w'].map((d,i)=>has(d)?'0':has('swne'[i])?'auto':'0').join(' ')
+ grip.style.width=has('w')||has('e')?'6px':'auto'
+ grip.style.height=has('n')||has('s')?'6px':'auto'
+ grip.style.cursor=direction+'-resize'
+ grip.onpointerdown=e=>{
+   if(e.button!==0)return
+   resize={rect:W.getBoundingClientRect(),x:e.clientX,y:e.clientY}
+   grip.setPointerCapture(e.pointerId)
+ }
+ grip.onpointermove=e=>{
+   if(!resize||!grip.hasPointerCapture(e.pointerId))return
+   let {left,right,top,bottom}=resize.rect,dx=e.clientX-resize.x,dy=e.clientY-resize.y
+   const w=Math.min(480,innerWidth),h=Math.min(300,innerHeight)
+   if(has('w'))left=Math.max(0,Math.min(right-w,left+dx))
+   if(has('e')&&side!=='right')right=Math.min(innerWidth,Math.max(left+w,right+dx))
+   if(has('n')&&side!=='top')top=Math.max(0,Math.min(bottom-h,top+dy))
+   if(has('s'))bottom=Math.min(innerHeight,Math.max(top+h,bottom+dy))
+   Object.assign(W.style,{left:left+'px',top:top+'px',width:right-left+'px',height:bottom-top+'px'})
+ }
+ grip.onlostpointercapture=()=>resize=null
+ W.append(grip)
+}
+$('close').onclick=$('min').onclick=()=>{clearTimeout(timer);W.hidden=true;$('handle').hidden=true};$('tray').onclick=()=>W.hidden||W.style.transform?show():$('close').click()
+
+bar.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX-W.offsetLeft,e.clientY-W.offsetTop];bar.setPointerCapture(e.pointerId)}
+bar.onpointermove=e=>{if(!drag)return;side='';$('dock').classList.remove('on');W.style.left=Math.max(0,Math.min(innerWidth-W.offsetWidth,e.clientX-drag[0]))+'px';W.style.top=Math.max(0,Math.min(innerHeight-W.offsetHeight,e.clientY-drag[1]))+'px'}
+bar.onpointerup=bar.onpointercancel=()=>{if(!drag)return;drag=null;if(W.offsetTop<=12)snap('top');else if(innerWidth-W.offsetLeft-W.offsetWidth<=12)snap('right')}
+}
+openDay(date)
+let dayStamp=key(new Date())
+setInterval(()=>{
+ const now=new Date()
+ if(key(now)===dayStamp)return
+ if(key(day(start,3))===dayStamp)start=day(now,-3)
+ dayStamp=key(now)
+ draw()
+},30000)
+if(native)native.postMessage("ready")
+</script></html>
